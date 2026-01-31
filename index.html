@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Hostel+</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css"/>
+
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="brand">
+      
+      <div>
+        <h1>Hostel+</h1>
+        
+      </div>
+    </div>
+
+    <div class="topActions">
+      <button class="chip" id="modeToggleBtn">Dark Mode</button>
+      <span class="chip" id="userChip">Not Logged In</span>
+      <button class="btn danger" id="logoutBtn">Logout</button>
+    </div>
+  </header>
+
+  <!-- TOAST -->
+  <div id="toastWrap"></div>
+
+  <!-- LOGIN SCREEN -->
+  <section id="loginScreen" class="screen active">
+    <div class="loginShell">
+      <div class="loginHero">
+        <h2>Drop • Track • Fixed</h2>
+        <p>
+          Your complaint won't be left on read.
+          
+        </p>
+
+        <div class="heroCards">
+          <div class="miniCard">
+            <h3>Issues</h3>
+            <p>Plumbing-Electrical-Cleanliness-Internet</p>
+          </div>
+          <div class="miniCard">
+            <h3>Caretaker Role</h3>
+            <p>Assigned issue workflow</p>
+          </div>
+          <div class="miniCard">
+            <h3>Lost and Found</h3>
+            <p>Details-Images-Time</p>
+          </div>
+        </div>
+
+        <div class="heroImage">
+          <img src="campus.jpg" alt="campus">
+        </div>
+      </div>
+
+      <div class="loginCard glass">
+        <h2>Login</h2>
+        <p class="muted">Use demo accounts or create your own below.</p>
+
+        <label>Username</label>
+        <input id="loginUsername" type="text" placeholder="Enter username">
+
+        <label>Password</label>
+        <input id="loginPassword" type="password" placeholder="Enter password">
+
+        <label>Role</label>
+        <select id="loginRole">
+          <option value="student">Student</option>
+          <option value="management">Management</option>
+        </select>
+
+        <label>Hostel</label>
+        <select id="loginHostel">
+          <option value="Girls Hostel">Girls Hostel</option>
+          <option value="Boys Hostel">Boys Hostel</option>
+          <option value="Main Campus">Main Campus</option>
+        </select>
+
+        <label>Block/Wing</label>
+        <select id="loginBlock">
+          <option value="A">Block A</option>
+          <option value="B">Block B</option>
+          <option value="C">Block C</option>
+        </select>
+
+        <label>Room Number</label>
+        <input id="loginRoom" type="text" placeholder="e.g. 201">
+
+        <button class="btn primary full" id="loginBtn">Login </button>
+
+        <div class="demoBox">
+          <h4>Demo Accounts</h4>
+          <p><b>Student:</b> pari / 1234</p>
+          <p><b>Management:</b> admin / admin</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- APP SCREEN -->
+  <section id="appScreen" class="screen">
+    <div class="appGrid">
+
+      <!-- SIDEBAR -->
+      <aside class="sidebar glass">
+        <button class="navBtn active" data-tab="dashboardTab">Dashboard</button>
+        <button class="navBtn" data-tab="issuesTab">Issues</button>
+        <button class="navBtn" data-tab="reportTab">Report Issue</button>
+        <button class="navBtn" data-tab="myIssuesTab">My Issues</button>
+        <button class="navBtn" data-tab="announceTab">Announcements</button>
+        <button class="navBtn" data-tab="lostFoundTab">Lost & Found</button>
+        <button class="navBtn" data-tab="settingsTab">Settings</button>
+
+        <div class="sideBanner">
+          <img src="HOSTEL.jpg" alt="hostel">
+          <p>Smarter campus</p>
+        </div>
+      </aside>
+
+      <!-- CONTENT -->
+      <main class="main">
+
+        <!-- DASHBOARD -->
+        <section id="dashboardTab" class="tab activeTab">
+          <div class="pageTop">
+            <div>
+              <h2>Dashboard</h2>
+              <p class="muted">Overview of public issues, response and trends 📊</p>
+            </div>
+
+            <div class="pageActions">
+              <button class="btn soft" id="exportBtn">📥 Export Issues JSON</button>
+              <button class="btn primary" onclick="seedDemoData()">Add Demo Data</button>
+            </div>
+          </div>
+
+          <div class="statsGrid">
+            <div class="stat glass statBlue">
+              <h3>Total Public Issues</h3>
+              <p id="stTotal">0</p>
+            </div>
+            <div class="stat glass statYellow">
+              <h3>Pending</h3>
+              <p id="stPending">0</p>
+            </div>
+            <div class="stat glass statGreen">
+              <h3>Resolved</h3>
+              <p id="stResolved">0</p>
+            </div>
+            <div class="stat glass statRed">
+              <h3>Emergency</h3>
+              <p id="stEmergency">0</p>
+            </div>
+          </div>
+
+          <div class="chartGrid">
+            <div class="card glass">
+              <h3>Issue Categories</h3>
+              <canvas id="categoryChart"></canvas>
+            </div>
+            <div class="card glass">
+              <h3>Status Overview</h3>
+              <canvas id="statusChart"></canvas>
+            </div>
+          </div>
+
+          <div class="card glass">
+            <h3>Top Reported Blocks (Public)</h3>
+            <div id="blockStats" class="pillWrap"></div>
+          </div>
+        </section>
+
+        <!-- ISSUES -->
+        <section id="issuesTab" class="tab">
+          <div class="pageTop">
+            <div>
+              <h2>All Issues</h2>
+              <p class="muted">Search, filter, react and comment </p>
+            </div>
+          </div>
+
+          <div class="filterBar glass">
+            <input id="qSearch" type="text" placeholder="Search by description/category/hostel...">
+            <select id="fCategory">
+              <option value="all">All Categories</option>
+              <option value="plumbing">Plumbing</option>
+              <option value="electrical">Electrical</option>
+              <option value="cleanliness">Cleanliness</option>
+              <option value="internet">Internet</option>
+              <option value="furniture">Furniture</option>
+              <option value="security">Security</option>
+              <option value="mess">Mess/Food</option>
+            </select>
+            <select id="fPriority">
+              <option value="all">All Priority</option>
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+              <option value="emergency">Emergency</option>
+            </select>
+            <select id="fStatus">
+              <option value="all">All Status</option>
+              <option value="Reported">Reported</option>
+              <option value="Assigned">Assigned</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Resolved">Resolved</option>
+              <option value="Closed">Closed</option>
+            </select>
+            <select id="sortBy">
+              <option value="new">Sort: Newest</option>
+              <option value="old">Sort: Oldest</option>
+              <option value="urgent">Sort: Most Urgent</option>
+              <option value="likes">Sort: Most Liked</option>
+            </select>
+          </div>
+
+          <div id="issuesGrid" class="cardsGrid"></div>
+        </section>
+
+        <!-- REPORT -->
+        <section id="reportTab" class="tab">
+          <div class="pageTop">
+            <div>
+              <h2>Report an Issue</h2>
+              <p class="muted">Add photo + priority + visibility </p>
+            </div>
+          </div>
+
+          <div class="card glass">
+            <label>Category</label>
+            <select id="rCategory">
+              <option value="plumbing">Plumbing</option>
+              <option value="electrical">Electrical</option>
+              <option value="cleanliness">Cleanliness</option>
+              <option value="internet">Internet</option>
+              <option value="furniture">Furniture</option>
+              <option value="security">Security</option>
+              <option value="mess">Mess/Food</option>
+            </select>
+
+            <label>Priority</label>
+            <select id="rPriority">
+              <option value="low">Low</option>
+              <option value="medium">Medium</option>
+              <option value="high">High</option>
+              <option value="emergency">Emergency</option>
+            </select>
+
+            <label>Description</label>
+            <textarea id="rDesc" rows="4" placeholder="Write your issue in detail..."></textarea>
+
+            <div class="twoCol">
+              <div>
+                <label>Visibility</label>
+                <select id="rVisibility">
+                  <option value="public">Public</option>
+                  <option value="private">Private</option>
+                </select>
+              </div>
+              <div>
+                <label>Preferred Time</label>
+                <select id="rTime">
+                  <option value="Anytime">Anytime</option>
+                  <option value="Morning">Morning</option>
+                  <option value="Afternoon">Afternoon</option>
+                  <option value="Evening">Evening</option>
+                </select>
+              </div>
+            </div>
+
+            <label>Upload Image (optional)</label>
+            <input id="rMedia" type="file" accept="image/*">
+
+            <button class="btn primary full" id="reportBtn">Submit Issue ✅</button>
+          </div>
+        </section>
+
+        <!-- MY ISSUES -->
+        <section id="myIssuesTab" class="tab">
+          <div class="pageTop">
+            <div>
+              <h2>My Issues</h2>
+              <p class="muted">Your private + public reports 👤</p>
+            </div>
+          </div>
+          <div id="myIssuesGrid" class="cardsGrid"></div>
+        </section>
+
+        <!-- ANNOUNCEMENTS -->
+        <section id="announceTab" class="tab">
+          <div class="pageTop">
+            <div>
+              <h2>Announcements</h2>
+              <p class="muted">Hostel/block updates </p>
+            </div>
+          </div>
+
+          <div id="annForm" class="card glass hidden">
+            <h3>Post Announcement (Management)</h3>
+
+            <label>Title</label>
+            <input id="aTitle" type="text" placeholder="e.g. Water outage today">
+
+            <label>Message</label>
+            <textarea id="aMsg" rows="3" placeholder="Write details..."></textarea>
+
+            <div class="twoCol">
+              <div>
+                <label>Target Hostel</label>
+                <select id="aHostel">
+                  <option value="all">All</option>
+                  <option value="Girls Hostel">Girls Hostel</option>
+                  <option value="Boys Hostel">Boys Hostel</option>
+                </select>
+              </div>
+              <div>
+                <label>Target Block</label>
+                <select id="aBlock">
+                  <option value="all">All</option>
+                  <option value="A">Block A</option>
+                  <option value="B">Block B</option>
+                  <option value="C">Block C</option>
+                </select>
+              </div>
+            </div>
+
+            <label>Visible For</label>
+            <select id="aRole">
+              <option value="all">All</option>
+              <option value="student">Students</option>
+              <option value="management">Management</option>
+            </select>
+
+            <button class="btn primary full" id="postAnnBtn">Post</button>
+          </div>
+
+          <div id="annGrid" class="cardsGrid"></div>
+        </section>
+
+        <!-- LOST & FOUND -->
+        <section id="lostFoundTab" class="tab">
+          <div class="pageTop">
+            <div>
+              <h2>Lost & Found</h2>
+              <p class="muted">Report lost/found items quickly</p>
+            </div>
+          </div>
+
+          <div class="card glass">
+            <label>Type</label>
+            <select id="lfType">
+              <option value="lost">Lost</option>
+              <option value="found">Found</option>
+            </select>
+
+            <label>Item Name</label>
+            <input id="lfItem" type="text" placeholder="e.g. Keys / Wallet / ID Card">
+
+            <label>Description</label>
+            <textarea id="lfDesc" rows="3" placeholder="Details..."></textarea>
+
+            <div class="twoCol">
+              <div>
+                <label>Location</label>
+                <input id="lfLoc" type="text" placeholder="e.g. Mess / Room / Corridor">
+              </div>
+              <div>
+                <label>Date</label>
+                <input id="lfDate" type="date">
+              </div>
+            </div>
+
+            <label>Upload Image (optional)</label>
+            <input id="lfImg" type="file" accept="image/*">
+
+            <button class="btn primary full" id="addLfBtn">Add Item </button>
+          </div>
+
+          <div id="lfGrid" class="cardsGrid"></div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section id="settingsTab" class="tab">
+          <div class="pageTop">
+            <div>
+              <h2>Settings</h2>
+              <p class="muted">Useful options for premium UX ⚙</p>
+            </div>
+          </div>
+
+          <div class="card glass">
+            <h3>Quick Actions</h3>
+            <div class="btnRow">
+              <button class="btn soft" onclick="clearAllData()">Clear Local Data</button>
+              <button class="btn soft" onclick="resetToDefault()">♻Reset to Default</button>
+            </div>
+            <p class="muted" style="margin-top:10px;">
+              ⚠ Clearing data removes all issues, announcements and lost&found items saved in your browser.
+            </p>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </section>
+
+  <!-- ISSUE MODAL -->
+  <div id="modal" class="modal hidden">
+    <div class="modalCard glass">
+      <button class="modalClose" onclick="closeModal()">✖</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
